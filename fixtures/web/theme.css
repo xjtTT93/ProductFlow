@@ -1,0 +1,8 @@
+:root { --action: #156049; font: 14px/1.3 system-ui; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; overflow: auto; min-height: 0; overflow-wrap: anywhere; }
+input, p, footer { margin: 0; padding: 8px; }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.action { color: white; background-color: var(--action); border: 0; border-radius: 6px;
+  min-height: 38px; min-width: 100px; }
+.action:focus { outline: 2px solid #152e58; outline-offset: 2px; }

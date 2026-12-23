@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Call desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192e2c;background:#f6f7f4;font:14px Arial}
+header{display:flex;align-items:center;gap:20px;background:#095c50;color:white;height:48px;padding:0 18px}
+strong{font-size:17px}main{height:calc(100vh - 48px);padding:18px;overflow:auto}
+button{cursor:pointer;border:0;font:inherit}article,.row{display:block;width:100%;text-align:left;background:white;color:inherit;height:76px;padding:12px 14px;margin-bottom:10px;font-size:16px;font-weight:600}
+small{display:block;margin-top:8px;color:#095c50;font:13px Arial}p{color:#9d321e;font-weight:bold;margin:10px 0}
+#confirm{background:#095c50;color:white;width:158px;height:40px;font-weight:bold}
+.broken header{margin-top:12px}.broken p{display:none}
+</style>
+<header><strong>Call desk</strong><span>Queue</span></header><main></main>
+<script>
+const main=document.querySelector('main'), title=document.querySelector('span')
+const records=['Mira Chen','Leo Park']
+let selected=0,long=false
+function queue(many=false){
+  long=many
+  document.body.className=''
+  title.textContent='Queue'
+  main.innerHTML=Array.from({length:many?25:2},(_,i)=>
+    '<button class="row">'+(records[i]||'Visitor '+i)+'<small>Due '+(i?'15:00':'14:30')+'   /   Awaiting call</small></button>').join('')
+  main.scrollTop=0
+  Array.from(main.children).forEach((b,i)=>b.onclick=()=>review(i))
+}
+function review(i){
+  selected=i
+  title.textContent='Review'
+  document.body.className=location.hash==='#before'?'broken':''
+  main.innerHTML='<article>'+ (records[i]||'Visitor '+i) +'<small>Due '+(i?'15:00':'14:30')+'   /   Verify the call first</small></article><p>Cannot undo. Confirm the outcome.</p><button id="confirm">Confirm outcome</button>'
+  main.scrollTop=0
+  document.querySelector('#confirm').focus()
+}
+document.onkeydown=e=>{
+  if(e.key==='Escape' && document.querySelector('#confirm')){
+    queue(long)
+    main.children[selected].focus()
+  }
+}
+queue()
+</script>

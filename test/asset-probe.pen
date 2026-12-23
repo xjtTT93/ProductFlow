@@ -1,0 +1,186 @@
+{
+  "version": "2.28",
+  "children": [
+    {
+      "type": "page",
+      "id": "page",
+      "name": "页面 1",
+      "children": [
+        {
+          "type": "frame",
+          "id": "aMJIh",
+          "x": 0,
+          "y": 0,
+          "name": "Action source",
+          "width": 132,
+          "height": 40,
+          "fill": "$pf-action",
+          "cornerRadius": 6,
+          "reusable": true,
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "XEllJ",
+              "name": "Action label",
+              "fill": "#ffffff",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "500",
+              "content": "Review"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "M6RJV",
+          "x": 180,
+          "y": 0,
+          "name": "Record summary",
+          "width": 304,
+          "height": 40,
+          "reusable": true,
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "uwjXe",
+              "name": "Record code",
+              "fill": "#1d302c",
+              "fontFamily": "Inter",
+              "fontSize": 16,
+              "fontWeight": "500",
+              "content": "Sample 17"
+            },
+            {
+              "id": "P9F1lk",
+              "type": "ref",
+              "ref": "aMJIh",
+              "name": "Review action"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "eXJxc",
+          "x": 550,
+          "y": 0,
+          "name": "Section header",
+          "width": 304,
+          "height": 44,
+          "reusable": true,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "rdzzj",
+              "name": "Section title",
+              "fill": "#1d302c",
+              "fontFamily": "Inter",
+              "fontSize": 22,
+              "fontWeight": "500",
+              "content": "Queue"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "sAMMn",
+          "x": 0,
+          "y": 100,
+          "name": "Queue probe",
+          "width": 352,
+          "height": 248,
+          "fill": "#f3f7f6",
+          "layout": "vertical",
+          "gap": 12,
+          "padding": 24,
+          "clip": true,
+          "children": [
+            {
+              "id": "Rw29c",
+              "type": "ref",
+              "ref": "eXJxc",
+              "name": "Queue header"
+            },
+            {
+              "id": "H1fSMF",
+              "type": "ref",
+              "ref": "M6RJV",
+              "name": "Queue record"
+            },
+            {
+              "type": "text",
+              "id": "T79vFL",
+              "name": "Queue hint",
+              "fill": "#1d302c",
+              "fontFamily": "Inter",
+              "fontSize": 13,
+              "fontWeight": "500",
+              "content": "1 record awaiting review"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "iiIbf",
+          "x": 400,
+          "y": 100,
+          "name": "Candidate probe",
+          "width": 352,
+          "height": 248,
+          "fill": "#f3f7f6",
+          "layout": "vertical",
+          "gap": 12,
+          "padding": 24,
+          "clip": true,
+          "children": [
+            {
+              "id": "UNZwY",
+              "type": "ref",
+              "ref": "eXJxc",
+              "name": "Candidate header",
+              "descendants": {
+                "rdzzj": {
+                  "content": "Record details"
+                }
+              }
+            },
+            {
+              "type": "text",
+              "id": "ILag9",
+              "name": "Candidate message",
+              "fill": "#1d302c",
+              "fontFamily": "Inter",
+              "fontSize": 15,
+              "fontWeight": "500",
+              "content": "Waiting for review"
+            },
+            {
+              "id": "J6J6Qm",
+              "type": "ref",
+              "ref": "aMJIh",
+              "name": "Inherited"
+            },
+            {
+              "id": "pRlvo",
+              "type": "ref",
+              "ref": "aMJIh",
+              "name": "Local override",
+              "fill": "#47566d"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "pf-action": {
+      "type": "color",
+      "value": "#156049"
+    }
+  },
+  "fileToken": "53914cdb-6c3b-4cd3-a9ab-f2bc8ced1510"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "productflow",
+  "version": "0.16.1",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "productflow": "./productflow.js" },
+  "scripts": { "test": "node --test" }
+}
