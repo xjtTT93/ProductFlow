@@ -1,65 +1,143 @@
 # ProductFlow
 
-ProductFlow 是一套可在不同本地项目中初始化和升级的产品设计与开发套件，不是一个包办全流程的 Skill。**框架管理方法，项目拥有事实。**
+ProductFlow 是一套在本地项目中使用的 AI 协作开发工具。它把产品需求、交互流程、界面设计和验收依据放在同一条任务线上，让你和 Codex 换个会话也能接着做。
 
-目标是让不同会话能够从仓库判断：当前有哪些已确认的需求和设计，下一步该做什么，哪些决定仍需要人来做。
+比如你说「给订单列表加个筛选」，写代码之前有三个问题值得先弄清楚：
 
-**0.16.1 首版已验收并归档，未发布。** 普通目录和 Git 项目都能接入，初始化不选平台。新安装使用 format 3，不自动改写历史证据。
+- **产品规则**：客服能筛选全部订单，还是只能看自己负责的订单？
+- **交互体验**：筛选没有结果时怎么清除条件？从详情返回时还保留筛选吗？
+- **界面设计**：现有列表和空状态能不能复用？哪些状态还缺设计？
 
-## 从这里开始
+ProductFlow 让 Codex 先查项目里已有的依据，只把缺口和冲突交给你决定。开发后，再对照同一组场景核查实现和测试结果。**命令行负责接入和检查，Codex 按项目规则协助设计与开发，最终决定由人做。**
 
-第一次使用从[接入指南](docs/installation.md)开始。已有项目先只读盘点；需要升级时先预览，不用重新初始化。
+[安装](#安装) · [新项目](#新项目) · [存量项目](#存量项目) · [日常使用](#日常使用)
 
-这是 0.16.1 的公开源码快照，包含框架实现、使用指南、主规格与合成测试。不含私有项目记录、内部变更归档和历史提交。
+## 安装
 
-- [开发规则](AGENTS.md)：本仓库的协作方式。
-- [本地接入指南](docs/installation.md)：运行、盘点、授权、诊断和中断恢复。
-- [建立项目资产](docs/project-assets.md)：从一句任务开始，核对来源、走查 IA 和体验路径、验证视觉复用和重构边界。
-- [执行日常变更](docs/daily-change.md)：按场景确认影响、核实审批、诊断阻塞并复查归档。
-- [升级方法包](docs/upgrade.md)：核对版本组合、保留项目定制、处理冲突与恢复。
-- [产品定义](docs/product/README.md)：从开发者的第一步看资产归属、审批和恢复。
-- [框架手册](docs/product/framework-handbook.md)：设计原意、完整工作方法和实验示例，不是生效规格或授权记录。
-- 生效主规格：[项目生命周期](openspec/specs/project-lifecycle/spec.md) · [变更与决策](openspec/specs/product-workflow/spec.md) · [设计覆盖](openspec/specs/design-coverage/spec.md)
+需要 **Node.js 22 或更高版本**。当前版本 0.16.1 从源码直接运行，不需要 `npm install`，也不需要全局安装 Skill。
 
-## 如何验证本地接入
-
-CLI 使用 Node.js 22+，Git 可选，无需安装 npm 依赖。测试另需支持 stripTypeScriptTypes 的 Node.js、OpenSpec CLI 和 Chrome/Chromium（可用 CHROME_BIN 指定）。测试使用隔离普通目录与合成 Git 夹具；未启用 Codex 或缺浏览器会跳过对应验证，跳过不代表实测通过。
+下面以 macOS / Linux 终端为例。在存放各个项目的**父目录**执行，后续示例沿用同一个终端：
 
 ```sh
-node productflow.js --help
-node --test --test-skip-pattern='合成验收前阻塞' test/*.test.js
-# 本地有 Codex 和浏览器时可加入离线发现验证。公开快照不含旧提交，不启用 PF_TEST_HISTORY。
-PF_TEST_CODEX=1 node --test --test-reporter=spec --test-skip-pattern='合成验收前阻塞' test/*.test.js
+node --version
+git clone https://github.com/xjtTT93/ProductFlow.git
+PF="$PWD/ProductFlow/productflow.js"
+node "$PF" --help
 ```
 
-下表中的 `productflow` 代表 `node productflow.js`。通过 `--root` 明确指定隔离夹具的项目根，不在真实项目试运行。
+看到 `init`、`doctor` 等命令就说明 CLI 可以运行了。**这一步只下载工具，还没有修改你的业务项目。** 换终端后重新设置 `PF`，让它指向 `productflow.js` 的绝对路径。
 
-| 开发者要做什么 | 入口 | 第一步得到什么 |
-| --- | --- | --- |
-| 自动判断接入方式 | `productflow init` | 空目录预览，存量先盘点，已安装只比较；不选平台 |
-| 只看差异 | 在 init、baseline 或 upgrade 后加 `--read-only` | 不探测写权限，没有应用令牌 |
-| 先找本次任务涉及的资料 | `productflow estimate --suggest --change 变更标识` | 只读候选、引用理由和未覆盖项，不改正式范围 |
-| 不安装，估算接手成本 | `productflow estimate --include notes.md --target new.js` | 全量、设计与任务的可见范围，未知依赖和核读线索 |
-| 仅登记原件与交接 | 在 adopt 选源时加 `--profile core` | 预览精简入口及延后内容；补齐前不能保存起点或签收 |
-| 补齐完整方法 | `productflow upgrade --profile full --read-only` | 只比较，不重装、不自动改变来源 |
-| 限定任务范围 | `productflow baseline --change 变更标识 --task-scope --read-only` | 核对场景、目标、依赖、容量和未覆盖边界 |
-| 普通目录任务起点 | `productflow baseline --change 变更标识` | 预览范围与文件摘要；授权后才保存 |
-| 从零开始 | `productflow init --mode bootstrap` | 查看将安装的方法和空白入口，确认后才写入 |
-| 接入已有项目 | `productflow init --mode adopt` | 只读盘点已有资产、冲突与缺口，先选可信来源 |
-| 检查本地接入 | `productflow doctor` | 查看安装状态、来源、工具缺口和下一步 |
-| 继续指定变更 | `productflow doctor --change 变更标识` | 查看场景分级、依赖、证据与待决问题 |
-| 升级已安装的方法 | `productflow upgrade` | 比较原版本、现状与目标版本，有冲突则整份停止 |
-| 从中断中恢复 | `productflow recover` | 查看哪些改动能恢复，哪些需要人工处理 |
+- 没有 Git 也可以[下载 ZIP](https://github.com/xjtTT93/ProductFlow/archive/refs/heads/main.zip)，解压后按实际目录设置 `PF`。目标项目不要求使用 Git。
+- 要在 Codex 中使用项目级 Skill，请自行准备 Codex。需要管理规格变更时再准备 OpenSpec CLI。设计工具沿用项目约定，初始化不要求选择平台，也不会安装这些外部工具。
 
-把日常需求直接告诉 Agent，例如「给订单列表增加空状态」。Agent 按工作流核对能力与规格、信息架构（IA）、体验分支和已批准设计，只请求尚缺的决定。CLI 核对结构化记录，不自行解释自然语言或批准业务行为。旧版证据可查，不自动升级为三层已核实。
+接下来按项目情况选一条路径。**`--root` 指向你要开发的项目，不是 ProductFlow 源码目录。**
 
-## 第一版范围
+## 新项目
 
-首版覆盖普通目录和 Git 项目，以 Codex、OpenSpec、Pencil 和 Web 为验证场景。设计工具依项目约定和用户选择；不自动更换工具。写入回归只在隔离夹具中进行，不迁移真实项目。
+适合从空目录开始。以下示例创建一个与 ProductFlow 并列的订单应用目录。
 
-在本仓库根目录，使用已安装的 OpenSpec CLI 核查现行规格及文档引用：
+**1. 预览要创建的文件。**
 
 ```sh
+mkdir orders-app
+node "$PF" init --root ./orders-app --mode bootstrap
+```
+
+查看文件清单。确认目标目录和内容无误后，复制输出末尾 `--apply` 后面的**计划摘要**，替换下一条命令中的 `PLAN`。
+
+**2. 确认写入，再检查接入状态。**
+
+```sh
+node "$PF" init --root ./orders-app --mode bootstrap --apply PLAN
+node "$PF" doctor --root ./orders-app
+```
+
+你会在项目里看到：
+
+| 位置 | 用途 |
+| --- | --- |
+| `AGENTS.md` | 告诉 Codex 进入项目后先读什么、如何继续任务 |
+| `.agents/skills/`、`.productflow/` | 项目级 Skill、规则、工作流、模板和检查器 |
+| `docs/product/README.md`、`docs/product/ia.md` | 记录产品目标、功能归属、页面和入口 |
+| `design/README.md` | 指向实际设计源、版本和适用范围 |
+
+初始化只建立骨架，不生成业务代码，也不代表需求或设计已经获批。`doctor` 提示产品资料待补充时，下一步是明确需求，而不是重新安装。
+
+**3. 用 Codex 打开 `orders-app`，开始第一条任务。**
+
+> 我要做一个给客服用的订单查询工具。先帮我梳理第一版的用户、权限、页面入口和查询流程，包含查不到订单的情况。列出需要我决定的问题，先不写代码。
+
+## 存量项目
+
+适合已有代码、文档或设计稿的项目。**先只读盘点，不必搬迁资料或重建目录。** 把下面的 `./existing-app` 换成你的项目路径。
+
+**1. 只读查看已有资料。**
+
+```sh
+node "$PF" init --root ./existing-app --mode adopt --read-only
+```
+
+检查找到的文档、已有规则和冲突。文件被找到不代表它是最新或已批准的。只想了解项目现状，可以停在这一步。
+
+**2. 指定可信来源，预览接入计划。**
+
+假设你已确认项目根目录的 `README.md` 就是产品说明。把上一步输出的**盘点摘要**填入 `REVIEW`：
+
+```sh
+node "$PF" init --root ./existing-app --mode adopt \
+  --review REVIEW --scope rules --source product=README.md
+```
+
+- `--scope rules` 安装项目入口和方法包，不额外创建产品、页面或设计文档。
+- `--source` 引用原件，路径相对于目标项目根目录。如果产品说明在 `docs/product.md`，改用 `--source product=docs/product.md`；没有可信来源时用 `--source none`。
+- 只想登记资料、方便交接，可在预览和写入时都加 `--profile core`。[轻量接入与补齐](docs/installation.md)说明了与默认完整档的区别。
+
+**3. 核对新增、复用和冲突项，确认后写入。**
+
+沿用第二步的所有参数，在末尾加上 `--apply` 和第二步输出的**计划摘要**。下面仍以复用根目录的 `README.md` 为例：
+
+```sh
+node "$PF" init --root ./existing-app --mode adopt \
+  --review REVIEW --scope rules --source product=README.md --apply PLAN
+node "$PF" doctor --root ./existing-app
+```
+
+`REVIEW` 对应第一次盘点，`PLAN` 对应选好来源后的写入计划，不能混用。若文件发生变化或摘要过期，重新盘点和预览，不要强行覆盖。
+
+**4. 在 Codex 中打开原项目，先核对一条真实需求。**
+
+> 给订单列表增加状态筛选。先只读检查现有权限、列表实现和设计稿，告诉我可以复用什么、哪些地方不一致，以及最小改动范围。先不要修改文件。
+
+## 日常使用
+
+接入后，直接在目标项目里向 Codex 描述任务，不必每次运行 `init` 或手动串联 Skill。换会话时，可以先问：「上次哪些决定已经确认？还有哪些场景没有验证？下一步能做什么？」
+
+以下以 `orders-app` 为例，按需使用：
+
+| 我想做什么 | 命令 |
+| --- | --- |
+| 查看接入状态、缺口和下一步 | `node "$PF" doctor --root ./orders-app` |
+| 检查指定变更的进度和证据（替换变更 ID） | `node "$PF" doctor --root ./orders-app --change add-order-filter` |
+| 只读比较已安装版本和当前源码 | `node "$PF" upgrade --root ./orders-app --read-only` |
+| 写入中断后预览恢复方案 | `node "$PF" recover --root ./orders-app` |
+
+## 进一步阅读
+
+- [接入指南](docs/installation.md)：只读诊断、选源、范围估算和常见问题
+- [项目资产](docs/project-assets.md)：产品架构、页面入口、UX 和设计稿如何协同
+- [日常变更与验收](docs/daily-change.md)：从需求到实现对账、验收与交接
+- [升级指南](docs/upgrade.md)：保留项目定制、处理冲突与恢复
+- [框架手册](docs/product/framework-handbook.md) · [产品定义](docs/product/README.md) · [主规格](openspec/specs)
+
+<details>
+<summary>开发 ProductFlow 本身：验证源码</summary>
+
+在 ProductFlow 源码目录运行。测试使用隔离夹具，需要支持 `stripTypeScriptTypes` 的 Node.js、Git、OpenSpec CLI 和 Chrome/Chromium。已安装 Codex 时可设置 `PF_TEST_CODEX=1` 验证离线 Skill 发现。公开快照不包含内部验收归档及原始提交历史。
+
+```sh
+node --test --test-skip-pattern='合成验收前阻塞' test/*.test.js
 openspec validate --all --strict
 node fixtures/foundation-links.mjs
 ```
+
+</details>
